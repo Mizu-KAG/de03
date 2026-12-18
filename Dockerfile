@@ -1,0 +1,1 @@
+FROM php:8.2-apache\nRUN docker-php-ext-install pdo pdo_mysql\nWORKDIR /var/www/html\nCOPY . /var/www/html/\nEXPOSE 80
