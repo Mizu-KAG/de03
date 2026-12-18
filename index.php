@@ -10,6 +10,8 @@ if ($pdo !== null) {
         $dbError = $e->getMessage();
     }
 }
+
+$msg = $_GET['msg'] ?? '';
 ?>
 <!DOCTYPE html>
 <html lang="vi">
@@ -26,8 +28,16 @@ if ($pdo !== null) {
         <div>
             <span class="badge">PHP <?php echo htmlspecialchars(PHP_VERSION, ENT_QUOTES, 'UTF-8'); ?></span>
             <span class="badge">Host: <?php echo htmlspecialchars(gethostname() ?: 'local', ENT_QUOTES, 'UTF-8'); ?></span>
-            <span class="badge">v1.0.0</span>
+            <span class="badge">v1.1.0 - Feature Add Users</span>
         </div>
+
+        <?php if ($msg === 'ok'): ?>
+            <div class="alert alert-ok">Đã thêm user mới vào cơ sở dữ liệu thành công!</div>
+        <?php elseif ($msg === 'empty'): ?>
+            <div class="alert alert-err">Tên user không được để trống.</div>
+        <?php elseif ($msg === 'dberr'): ?>
+            <div class="alert alert-err">Không thể thêm user do lỗi kết nối cơ sở dữ liệu.</div>
+        <?php endif; ?>
 
         <?php if ($dbError !== null): ?>
             <div class="alert alert-warn">
@@ -36,6 +46,11 @@ if ($pdo !== null) {
                 <small>Chi tiết: <?php echo htmlspecialchars($dbError, ENT_QUOTES, 'UTF-8'); ?></small>
             </div>
         <?php endif; ?>
+
+        <form class="add-form" method="post" action="add_user.php">
+            <input type="text" name="name" maxlength="100" placeholder="Nhập tên user mới..." required>
+            <button type="submit">Thêm User</button>
+        </form>
 
         <table>
             <thead>
