@@ -1,1 +1,71 @@
-name: CI/CD PHP User App\n\non:\n  push:\n    branches: [ "main" ]\n  workflow_dispatch:\n\njobs:\n  lint-and-deploy:\n    runs-on: ubuntu-latest\n\n    steps:\n      - name: Checkout source code\n        uses: actions/checkout@v4\n\n      - name: Check PHP Syntax (CI)\n        run: |\n          set -euo pipefail\n          find . -type f -name "*.php" -print0 | xargs -0 -r -n1 php -l\n\n      - name: Validate required Secrets\n        env:\n          FTP_SERVER: ${{ secrets.FTP_SERVER }}\n          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}\n          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}\n          DB_HOST: ${{ secrets.DB_HOST }}\n          DB_NAME: ${{ secrets.DB_NAME }}\n          DB_USER: ${{ secrets.DB_USER }}\n          DB_PASS: ${{ secrets.DB_PASS }}\n        run: |\n          for v in FTP_SERVER FTP_USERNAME FTP_PASSWORD DB_HOST DB_NAME DB_USER DB_PASS; do\n            if [ -z "${!v}" ]; then\n              echo "Thieu GitHub Secret: $v"\n              exit 1\n            fi\n          done\n\n      - name: Generate db_config.php from Secrets\n        env:\n          DB_HOST: ${{ secrets.DB_HOST }}\n          DB_NAME: ${{ secrets.DB_NAME }}\n          DB_USER: ${{ secrets.DB_USER }}\n          DB_PASS: ${{ secrets.DB_PASS }}\n        run: |\n          php -r '\n          $cfg = [\n            "host" => getenv("DB_HOST"),\n            "port" => "3306",\n            "name" => getenv("DB_NAME"),\n            "user" => getenv("DB_USER"),\n            "pass" => getenv("DB_PASS"),\n          ];\n          file_put_contents("db_config.php", "<?php\nreturn " . var_export($cfg, true) . ";\n");\n          '\n\n      - name: Deploy to InfinityFree via FTP (CD)\n        uses: SamKirkland/FTP-Deploy-Action@v4.3.5\n        with:\n          server: ${{ secrets.FTP_SERVER }}\n          username: ${{ secrets.FTP_USERNAME }}\n          password: ${{ secrets.FTP_PASSWORD }}\n          server-dir: ./htdocs/\n          exclude: |\n            **/.git*\n            **/.git*/**\n            **/.github/**\n            **/README.md\n            **/Dockerfile\n            **/docker-compose.yml\n            **/.dockerignore\n            **/mysql-init/**
+name: CI/CD PHP User App
+
+on:
+  push:
+    branches: [ "main" ]
+  workflow_dispatch:
+
+jobs:
+  lint-and-deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout source code
+        uses: actions/checkout@v4
+
+      - name: Check PHP Syntax (CI)
+        run: |
+          set -euo pipefail
+          find . -type f -name "*.php" -print0 | xargs -0 -r -n1 php -l
+
+      - name: Validate required Secrets
+        env:
+          FTP_SERVER: ${{ secrets.FTP_SERVER }}
+          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+          DB_HOST: ${{ secrets.DB_HOST }}
+          DB_NAME: ${{ secrets.DB_NAME }}
+          DB_USER: ${{ secrets.DB_USER }}
+          DB_PASS: ${{ secrets.DB_PASS }}
+        run: |
+          for v in FTP_SERVER FTP_USERNAME FTP_PASSWORD DB_HOST DB_NAME DB_USER DB_PASS; do
+            if [ -z "${!v}" ]; then
+              echo "Thieu GitHub Secret: $v"
+              exit 1
+            fi
+          done
+
+      - name: Generate db_config.php from Secrets
+        env:
+          DB_HOST: ${{ secrets.DB_HOST }}
+          DB_NAME: ${{ secrets.DB_NAME }}
+          DB_USER: ${{ secrets.DB_USER }}
+          DB_PASS: ${{ secrets.DB_PASS }}
+        run: |
+          php -r '
+          $cfg = [
+            "host" => getenv("DB_HOST"),
+            "port" => "3306",
+            "name" => getenv("DB_NAME"),
+            "user" => getenv("DB_USER"),
+            "pass" => getenv("DB_PASS"),
+          ];
+          file_put_contents("db_config.php", "<?php\nreturn " . var_export($cfg, true) . ";\n");
+          '
+
+      - name: Deploy to InfinityFree via FTP (CD)
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          server-dir: ./htdocs/
+          exclude: |
+            **/.git*
+            **/.git*/**
+            **/.github/**
+            **/README.md
+            **/Dockerfile
+            **/docker-compose.yml
+            **/.dockerignore
+            **/mysql-init/**

@@ -1,1 +1,10 @@
-.git\n.github\n.gitignore\n.vscode\nmysql-init\nDockerfile\ndocker-compose.yml\nREADME.md\ndb_config.php\n*.log
+.git
+.github
+.gitignore
+.vscode
+mysql-init
+Dockerfile
+docker-compose.yml
+README.md
+db_config.php
+*.log

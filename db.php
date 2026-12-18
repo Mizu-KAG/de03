@@ -1,1 +1,31 @@
-<?php\n$cfg = [];\n$configFile = __DIR__ . '/db_config.php';\nif (file_exists($configFile)) {\n    $loaded = require $configFile;\n    if (is_array($loaded)) {\n        $cfg = $loaded;\n    }\n}\n\n$host = getenv('DB_HOST') ?: ($cfg['host'] ?? '127.0.0.1');\n$port = getenv('DB_PORT') ?: ($cfg['port'] ?? '3306');\n$name = getenv('DB_NAME') ?: ($cfg['name'] ?? 'de03_db');\n$user = getenv('DB_USER') ?: ($cfg['user'] ?? 'root');\n$pass = getenv('DB_PASS');\nif ($pass === false) {\n    $pass = $cfg['pass'] ?? '';\n}\n\n$pdo = null;\n$dbError = null;\n\ntry {\n    $dsn = "mysql:host={$host};port={$port};dbname={$name};charset=utf8mb4";\n    $pdo = new PDO($dsn, $user, $pass, [\n        PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,\n        PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,\n    ]);\n} catch (PDOException $e) {\n    $dbError = $e->getMessage();\n}
+<?php
+$cfg = [];
+$configFile = __DIR__ . '/db_config.php';
+if (file_exists($configFile)) {
+    $loaded = require $configFile;
+    if (is_array($loaded)) {
+        $cfg = $loaded;
+    }
+}
+
+$host = getenv('DB_HOST') ?: ($cfg['host'] ?? '127.0.0.1');
+$port = getenv('DB_PORT') ?: ($cfg['port'] ?? '3306');
+$name = getenv('DB_NAME') ?: ($cfg['name'] ?? 'de03_db');
+$user = getenv('DB_USER') ?: ($cfg['user'] ?? 'root');
+$pass = getenv('DB_PASS');
+if ($pass === false) {
+    $pass = $cfg['pass'] ?? '';
+}
+
+$pdo = null;
+$dbError = null;
+
+try {
+    $dsn = "mysql:host={$host};port={$port};dbname={$name};charset=utf8mb4";
+    $pdo = new PDO($dsn, $user, $pass, [
+        PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+        PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+    ]);
+} catch (PDOException $e) {
+    $dbError = $e->getMessage();
+}

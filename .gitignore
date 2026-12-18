@@ -1,1 +1,5 @@
-.vscode/\n.DS_Store\n*.log\ndb_config.php\n.env
+.vscode/
+.DS_Store
+*.log
+db_config.php
+.env

@@ -1,1 +1,41 @@
-services:\n  mysql-db:\n    image: mysql:8.0\n    container_name: de03-mysql\n    restart: unless-stopped\n    command:\n      - --character-set-server=utf8mb4\n      - --collation-server=utf8mb4_unicode_ci\n    environment:\n      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root123}\n      MYSQL_DATABASE: ${MYSQL_DATABASE:-de03_db}\n    ports:\n      - "3307:3306"\n    volumes:\n      - de03_mysql_data:/var/lib/mysql\n      - ./mysql-init/init.sql:/docker-entrypoint-initdb.d/init.sql:ro\n    healthcheck:\n      test: ["CMD-SHELL", "mysql -h 127.0.0.1 -uroot -p\"$$MYSQL_ROOT_PASSWORD\" -D \"$$MYSQL_DATABASE\" -e 'SELECT 1 FROM user LIMIT 1' >/dev/null 2>&1"]\n      interval: 5s\n      timeout: 5s\n      retries: 20\n\n  web-app:\n    build: .\n    container_name: de03-php-app\n    restart: unless-stopped\n    depends_on:\n      mysql-db:\n        condition: service_healthy\n    ports:\n      - "8080:80"\n    environment:\n      DB_HOST: mysql-db\n      DB_PORT: "3306"\n      DB_NAME: ${MYSQL_DATABASE:-de03_db}\n      DB_USER: root\n      DB_PASS: ${MYSQL_ROOT_PASSWORD:-root123}\n\nvolumes:\n  de03_mysql_data:\n    name: de03_mysql_data
+services:
+  mysql-db:
+    image: mysql:8.0
+    container_name: de03-mysql
+    restart: unless-stopped
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root123}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-de03_db}
+    ports:
+      - "3307:3306"
+    volumes:
+      - de03_mysql_data:/var/lib/mysql
+      - ./mysql-init/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "mysql -h 127.0.0.1 -uroot -p\"$$MYSQL_ROOT_PASSWORD\" -D \"$$MYSQL_DATABASE\" -e 'SELECT 1 FROM user LIMIT 1' >/dev/null 2>&1"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  web-app:
+    build: .
+    container_name: de03-php-app
+    restart: unless-stopped
+    depends_on:
+      mysql-db:
+        condition: service_healthy
+    ports:
+      - "8080:80"
+    environment:
+      DB_HOST: mysql-db
+      DB_PORT: "3306"
+      DB_NAME: ${MYSQL_DATABASE:-de03_db}
+      DB_USER: root
+      DB_PASS: ${MYSQL_ROOT_PASSWORD:-root123}
+
+volumes:
+  de03_mysql_data:
+    name: de03_mysql_data

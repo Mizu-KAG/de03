@@ -1,1 +1,17 @@
-SET NAMES utf8mb4;\n\nCREATE DATABASE IF NOT EXISTS de03_db\n    CHARACTER SET utf8mb4\n    COLLATE utf8mb4_unicode_ci;\n\nUSE de03_db;\n\nCREATE TABLE IF NOT EXISTS `user` (\n    id INT AUTO_INCREMENT PRIMARY KEY,\n    name VARCHAR(100) NOT NULL\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;\n\nINSERT INTO `user` (name) VALUES\n    ('Võ Chí Khang - DH52300815'),\n    ('Nguyễn Văn An'),\n    ('Trần Thị Bình');
+SET NAMES utf8mb4;
+
+CREATE DATABASE IF NOT EXISTS de03_db
+    CHARACTER SET utf8mb4
+    COLLATE utf8mb4_unicode_ci;
+
+USE de03_db;
+
+CREATE TABLE IF NOT EXISTS `user` (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(100) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+INSERT INTO `user` (name) VALUES
+    ('Võ Chí Khang - DH52300815'),
+    ('Nguyễn Văn An'),
+    ('Trần Thị Bình');
